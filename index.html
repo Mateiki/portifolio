@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matheus Eiki, programador</title>
+  <meta name="description" content="Portfólio de Matheus Eiki: IronFlow, VitaCare e OopsSec Store.">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..800&family=Roboto+Condensed:wght@600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <a class="pular" href="#projetos">Ir para os projetos</a>
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <div id="carregando" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" pathLength="100"/></svg>
+    <span>0</span>
+  </div>
+
+  <header class="topo">
+    <a class="marca" href="#inicio" data-campo="nome"></a>
+    <span id="capitulo" aria-hidden="true"></span>
+    <nav aria-label="Seções">
+      <a href="#projetos">Projetos</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <section id="inicio" class="cena abertura" data-forma="galaxia">
+      <div class="quadro">
+        <div>
+          <h1 data-campo="nome"></h1>
+          <p data-campo="frase"></p>
+        </div>
+        <a class="botao" href="#projetos">Explorar projetos</a>
+      </div>
+    </section>
+
+    <section id="projetos" class="cena mapa" data-forma="esfera">
+      <div class="quadro">
+        <h2>Projetos</h2>
+        <ul id="orbitas"></ul>
+      </div>
+    </section>
+
+    <!-- as cenas de cada projeto entram aqui, a partir de dados.js -->
+
+    <section id="sobre" class="sobre" data-forma="terreno" data-titulo="Sobre">
+      <h2 class="so-leitor">Sobre</h2>
+      <div id="blocos"></div>
+    </section>
+
+    <section id="contato" class="cena contato" data-forma="anel" data-titulo="Contato">
+      <div class="quadro">
+        <h2>Vamos conversar?</h2>
+        <ul id="links-contato"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="dados.js"></script>
+  <script src="script.js"></script>
+  <script src="tela-ironflow.js"></script>
+  <script src="cena.js"></script>
+</body>
+</html>
