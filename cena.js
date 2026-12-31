@@ -46,20 +46,43 @@
     return [entre(-TELA.x, TELA.x), entre(-TELA.y, TELA.y), -TELA.z, 0];
   };
 
-  // Casa com coração: arestas e paredes de um prisma, coração no centro
+  // Coração: superfície (x² + 9/4 z² + y² - 1)³ = (x² + 9/80 z²) y³, medida a partir do centro
+  const CORACAO = { escala: 0.72, y: -0.3, opacidade: 0.75 };
+  const LUZ = [-0.42, 0.62, 0.66];
+  const superficie = ([x, y, z]) => {
+    const a = x * x + 2.25 * z * z + y * y, b = Math.cbrt((x * x + 0.1125 * z * z) * y ** 3);
+    let r0 = 0, r1 = 2;
+    for (let i = 0; i < 24; i++) {
+      const r = (r0 + r1) / 2;
+      if (a * r * r - b * r ** (5 / 3) < 1) r0 = r; else r1 = r;
+    }
+    const [px, py, pz] = [x * r0, y * r0, z * r0];
+    const c = max(1e-6, px * px + 0.1125 * pz * pz), k = py / (3 * Math.cbrt(c) ** 2);
+    const n = [2 * px * (1 - k), 2 * py - Math.cbrt(c), pz * (4.5 - 0.225 * k)];
+    const l = Math.hypot(...n);
+    return { r: r0, p: [px, py, pz], n: l > 1e-6 ? n.map((v) => v / l) : [0, 1, 0] };
+  };
+  const noCoracao = (p, folga) => [p[0] * CORACAO.escala * folga, p[1] * CORACAO.escala * folga + CORACAO.y, p[2] * CORACAO.escala * folga];
+  const coracao = () => {
+    for (;;) {
+      const d = direcao(), { r, p, n } = superficie(d);
+      // aceita mais onde a superfície é maior, para a cobertura ficar uniforme
+      if (random() * 5 > r * r / max(0.2, d[0] * n[0] + d[1] * n[1] + d[2] * n[2])) continue;
+      const luz = max(0, n[0] * LUZ[0] + n[1] * LUZ[1] + n[2] * LUZ[2]);
+      return [...noCoracao(p, 1.015), 0.55 + 0.45 * luz];
+    }
+  };
+
+  // Casa: arestas e paredes de um prisma, com o coração no centro.
+  // Com `separadas`, brilho abaixo de 0.5 usa a cor da casa e acima usa a do coração.
   const contorno = [[-1.5, -1.3], [1.5, -1.3], [1.5, 0.35], [0, 1.65], [-1.5, 0.35]];
   const casa = () => {
-    if (random() < 0.25) {
-      const t = entre(0, 2 * PI), s = sqrt(random());
-      const x = 16 * sin(t) ** 3, y = 13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t);
-      const z = sqrt(1 - s * s) * 0.42 * (random() < 0.5 ? -1 : 1);
-      return [x * s * 0.047, y * s * 0.047 - 0.2, z, 1];
-    }
+    if (random() < 0.24) return coracao();
     const i = floor(random() * 5), a = contorno[i], b = contorno[(i + 1) % 5], t = random();
     const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, tipo = random();
-    if (tipo < 0.6) return [x + gauss() * 0.02, y + gauss() * 0.02, random() < 0.5 ? -1 : 1, 0.45];
-    if (tipo < 0.8) return [a[0] + gauss() * 0.02, a[1] + gauss() * 0.02, entre(-1, 1), 0.45];
-    return [x, y, entre(-1, 1), 0.05];
+    if (tipo < 0.6) return [x + gauss() * 0.02, y + gauss() * 0.02, random() < 0.5 ? -1 : 1, 0.4];
+    if (tipo < 0.8) return [a[0] + gauss() * 0.02, a[1] + gauss() * 0.02, entre(-1, 1), 0.4];
+    return [x, y, entre(-1, 1), 0.2];
   };
 
   // Bandeira: o texto é desenhado num canvas e vira densidade de partículas
@@ -128,7 +151,9 @@
       pose: (t) => ({ ry: -0.38 + sin(t * 0.45) * 0.26, rx: 0.08 + sin(t * 0.37) * 0.04, rz: -0.05, lado: true }),
     },
     casa: {
-      cores: [[0.18, 0.72, 0.52], [1, 0.62, 0.48]],
+      cores: [[0.58, 0.79, 1], [1, 0.1, 0.14].map((v) => v * CORACAO.opacidade)],
+      separadas: true,
+      coracao: true,
       ponto: casa,
       pose: (t) => ({ ry: -0.45 + sin(t * 0.4) * 0.4, rx: 0.16, lado: true }),
     },
@@ -159,7 +184,7 @@
     attribute vec4 aA, aB, aR;
     uniform mat4 uMA, uMB, uP;
     uniform vec3 uA0, uA1, uB0, uB1;
-    uniform vec2 uOnda, uGiro;
+    uniform vec2 uOnda, uGiro, uSep;
     uniform float uT, uTempo, uNasce, uTam, uCalmo;
     varying vec3 vCor; varying float vA;
     vec3 mover(vec3 p, float m) {
@@ -172,6 +197,10 @@
              + sin(p.x * 1.9 - p.z * 1.3) * 0.12;
       }
       return p;
+    }
+    vec4 tinta(vec3 c0, vec3 c1, float b, float sep) {
+      if (sep < 0.5) return vec4(mix(c0, c1, b), 0.38 + b * 0.5);
+      return vec4(b < 0.5 ? c0 * b * 2.0 : c1 * (b * 2.0 - 1.0), 0.85);
     }
     void main() {
       bool poeira = aA.w < 0.0;
@@ -191,10 +220,10 @@
       gl_Position = uP * vec4(p, 1.0);
       float d = max(-p.z, 0.05);
       gl_PointSize = clamp(uTam * (0.55 + aR.w * aR.w * 1.5) / d, 1.0, uTam * 1.1);
-      float brilho = poeira ? 0.4 : mix(aA.w, aB.w, t);
-      vCor = mix(mix(uA0, uB0, t), mix(uA1, uB1, t), brilho);
+      vec4 cor = mix(tinta(uA0, uA1, poeira ? 0.4 : aA.w, uSep.x), tinta(uB0, uB1, poeira ? 0.4 : aB.w, uSep.y), t);
+      vCor = cor.rgb;
       float pisca = 0.82 + 0.18 * sin(uTempo * (0.6 + aR.w * 2.0) + aR.x * 20.0);
-      vA = (0.38 + brilho * 0.5) * pisca * smoothstep(0.3, 1.8, d) * smoothstep(16.0, 8.0, d);
+      vA = cor.a * pisca * smoothstep(0.3, 1.8, d) * smoothstep(16.0, 8.0, d);
     }`;
   const frag = `
     precision mediump float;
@@ -220,7 +249,7 @@
   gl.clearColor(0, 0, 0, 1);
 
   const u = {};
-  ["uMA", "uMB", "uP", "uA0", "uA1", "uB0", "uB1", "uOnda", "uGiro", "uT", "uTempo", "uNasce", "uTam", "uCalmo"]
+  ["uMA", "uMB", "uP", "uA0", "uA1", "uB0", "uB1", "uOnda", "uGiro", "uSep", "uT", "uTempo", "uNasce", "uTam", "uCalmo"]
     .forEach((n) => { u[n] = gl.getUniformLocation(prog, n); });
 
   const enviar = (dados) => {
@@ -278,6 +307,7 @@
 
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   const pintarTela = () => {
+    if (typeof desenharTelaIronflow === "undefined") return; // a página do VitaCare não usa o celular
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, desenharTelaIronflow());
     gl.generateMipmap(gl.TEXTURE_2D);
   };
@@ -301,6 +331,67 @@
     gl.enable(gl.DEPTH_TEST);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(false); // as partículas respeitam a tela, mas não tapam umas às outras
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(prog);
+  };
+
+  // ---- Corpo do coração: malha iluminada que esconde o que está atrás dela ----
+  const progCoracao = gl.createProgram();
+  compilar(progCoracao, `
+    attribute vec3 aP, aN;
+    uniform mat4 uM, uP; uniform vec2 uGiro;
+    varying vec3 vN, vV;
+    void main() {
+      vec3 p = (uM * vec4(aP, 1.0)).xyz;
+      float cy = cos(uGiro.x), sy = sin(uGiro.x), cx = cos(uGiro.y), sx = sin(uGiro.y);
+      mat3 g = mat3(1.0, 0.0, 0.0, 0.0, cx, sx, 0.0, -sx, cx) * mat3(cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy);
+      p = g * p;
+      vN = g * (uM * vec4(aN, 0.0)).xyz;
+      p.z -= 7.0;
+      vV = -p;
+      gl_Position = uP * vec4(p, 1.0);
+    }`, `
+    precision mediump float;
+    varying vec3 vN, vV; uniform float uOp;
+    void main() {
+      vec3 n = normalize(vN), v = normalize(vV), l = normalize(vec3(${LUZ.join(", ")}));
+      float difusa = max(dot(n, l), 0.0), borda = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+      float reflexo = pow(max(dot(n, normalize(l + v)), 0.0), 40.0);
+      vec3 c = vec3(0.78, 0.03, 0.07) * (0.16 + 0.84 * difusa) + vec3(0.5, 0.04, 0.08) * borda + vec3(1.0, 0.8, 0.8) * reflexo * 0.45;
+      gl_FragColor = vec4(c * uOp, uOp);
+    }`);
+  gl.bindAttribLocation(progCoracao, 1, "aP");
+  gl.bindAttribLocation(progCoracao, 2, "aN");
+  gl.linkProgram(progCoracao);
+  const uCor = {};
+  ["uM", "uP", "uGiro", "uOp"].forEach((n) => { uCor[n] = gl.getUniformLocation(progCoracao, n); });
+  const malha = (() => {
+    const V = 48, H = 96, d = [];
+    const vertice = (i, j) => { // polos na frente e atrás, para o contorno ficar liso
+      const a = i / V * PI, b = j / H * 2 * PI;
+      const { p, n } = superficie([sin(a) * sin(b), sin(a) * cos(b), cos(a)]);
+      return [...noCoracao(p, 1), ...n];
+    };
+    const grade = Array.from({ length: V + 1 }, (_, i) => Array.from({ length: H + 1 }, (_, j) => vertice(i, j)));
+    for (let i = 0; i < V; i++) for (let j = 0; j < H; j++) {
+      const [a, b, c, e] = [grade[i][j], grade[i + 1][j], grade[i][j + 1], grade[i + 1][j + 1]];
+      d.push(...a, ...b, ...c, ...c, ...b, ...e);
+    }
+    return { buffer: enviar(new Float32Array(d)), total: d.length / 6 };
+  })();
+  const mostrarCoracao = (m, opacidade) => {
+    gl.useProgram(progCoracao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, malha.buffer);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12);
+    gl.uniformMatrix4fv(uCor.uM, false, m);
+    gl.uniformMatrix4fv(uCor.uP, false, projecao);
+    gl.uniform2f(uCor.uGiro, giro.x, giro.y);
+    gl.uniform1f(uCor.uOp, opacidade);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.DEPTH_TEST);
+    gl.drawArrays(gl.TRIANGLES, 0, malha.total);
+    gl.depthMask(false);
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(prog);
   };
@@ -362,7 +453,7 @@
   medir();
 
   // ---- Abertura: anel de carregamento, colapso e explosão ----
-  const pular = calmo || scrollY > A * 0.5 || location.hash.length > 1;
+  const pular = calmo || document.body.classList.contains("interna") || scrollY > A * 0.5 || location.hash.length > 1;
   const inicio = performance.now();
   const ANEL = 1100, COLAPSO = 450, NASCER = 1900;
   const circulo = carregando.querySelector("circle"), numero = carregando.querySelector("span");
@@ -390,7 +481,14 @@
   };
 
   let rolagem = scrollY, antes = inicio, tempo = 0;
+  const folha = document.querySelector(".folha"); // conteúdo opaco: quando cobre a tela, não há o que desenhar
+  const coberta = () => {
+    if (!folha) return false;
+    const r = folha.getBoundingClientRect();
+    return r.top <= 0 && r.bottom >= A;
+  };
   const quadro = (agora) => {
+    if (coberta()) { antes = agora; rolagem = scrollY; requestAnimationFrame(quadro); return; }
     const dt = min(0.05, (agora - antes) / 1000);
     aliviar(agora - antes);
     antes = agora;
@@ -420,8 +518,9 @@
     const ma = matriz(fa, secoes[i], tempo), mb = matriz(fb, secoes[i + 1], tempo);
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const opacidade = (fa.tela ? 1 - t / 0.3 : fb.tela ? (t - 0.7) / 0.3 : 0) * nasce;
-    if (opacidade > 0) mostrarTela(fa.tela ? ma : mb, opacidade);
+    const presenca = (parte) => (fa[parte] ? 1 - t / 0.3 : fb[parte] ? (t - 0.7) / 0.3 : 0) * nasce;
+    if (presenca("tela") > 0) mostrarTela(fa.tela ? ma : mb, presenca("tela"));
+    if (presenca("coracao") > 0) mostrarCoracao(fa.coracao ? ma : mb, presenca("coracao") * CORACAO.opacidade);
     ligar("aA", fa.buffer);
     ligar("aB", fb.buffer);
     gl.uniformMatrix4fv(u.uMA, false, ma);
@@ -429,12 +528,22 @@
     gl.uniform3fv(u.uA0, fa.cores[0]); gl.uniform3fv(u.uA1, fa.cores[1]);
     gl.uniform3fv(u.uB0, fb.cores[0]); gl.uniform3fv(u.uB1, fb.cores[1]);
     gl.uniform2f(u.uOnda, fa.onda || 0, fb.onda || 0);
+    gl.uniform2f(u.uSep, fa.separadas ? 1 : 0, fb.separadas ? 1 : 0);
     gl.uniform2f(u.uGiro, giro.x, giro.y);
     gl.uniform1f(u.uT, t);
     gl.uniform1f(u.uTempo, tempo);
     gl.uniform1f(u.uNasce, nasce);
     gl.uniform1f(u.uCalmo, calmo ? 1 : 0);
     gl.drawArrays(gl.POINTS, 0, visiveis);
+    if (presenca("coracao") > 0) { // o que está atrás do coração aparece de leve através dele
+      const passa = 1 - CORACAO.opacidade;
+      gl.blendColor(passa, passa, passa, 1);
+      gl.blendFunc(gl.CONSTANT_COLOR, gl.ONE);
+      gl.depthFunc(gl.GREATER);
+      gl.drawArrays(gl.POINTS, 0, visiveis);
+      gl.depthFunc(gl.LESS);
+      gl.blendFunc(gl.ONE, gl.ONE);
+    }
     gl.disable(gl.DEPTH_TEST);
 
     const nome = secoes[Math.round(pos)].dataset.titulo || "";

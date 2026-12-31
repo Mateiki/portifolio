@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VitaCare, por Matheus Eiki</title>
+  <meta name="description" content="Como a engenharia de requisitos guiou o VitaCare, um aplicativo para o registro de cuidados em uma casa de idosos.">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../estilo.css">
+  <link rel="stylesheet" href="pagina.css">
+</head>
+<body class="interna">
+  <a class="pular" href="#problema">Ir para o conteúdo</a>
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"></div>
+  <div id="carregando" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" pathLength="100"/></svg><span>0</span></div>
+
+  <header class="topo">
+    <a class="marca" href="../index.html#vitacare">Matheus Eiki</a>
+    <span id="capitulo" aria-hidden="true"></span>
+    <nav aria-label="Seções">
+      <a href="#requisito">Requisitos</a>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <section class="projeto direita capa" data-forma="casa" data-titulo="VitaCare">
+      <div class="quadro">
+        <div class="texto">
+          <h1>VitaCare</h1>
+          <p class="resumo">Um aplicativo para tirar da prancheta o cuidado diário de 74 idosos.</p>
+          <p>Projeto em equipe para o Lar dos Velhinhos Bezerra de Menezes, em Sobradinho (DF), feito na disciplina de Requisitos de Software da UnB em 2026. Na documentação, ele se chama VitalTech.</p>
+          <p class="links"><a class="botao" href="#problema">Ver como foi feito</a></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="folha">
+      <section id="problema" class="faixa dupla">
+        <h2>A informação existia, mas chegava tarde</h2>
+        <div class="prosa">
+          <p>Pressão, alimentação, água, remédios e higiene eram anotados em pranchetas, várias vezes ao dia. Depois, alguém digitava tudo de novo no computador.</p>
+          <p>Com esse atraso, a equipe podia demorar a perceber que um residente estava há dias sem comer direito.</p>
+          <p>A primeira ideia era melhorar “os processos da instituição”, algo amplo demais para um semestre. Um diagrama de causa e efeito mostrou onde focar: <strong>o registro feito ao lado do leito</strong>.</p>
+        </div>
+      </section>
+
+      <section class="faixa">
+        <h2>O papel do cliente virou a tela do aplicativo</h2>
+        <p class="abre">O diretor da casa nos enviou os formulários que queria digitalizar. Nas reuniões, deixou claro que os cuidadores deveriam digitar o mínimo possível.</p>
+        <div class="comparar">
+          <figure>
+            <img src="img/formulario-papel.jpg" width="317" height="400" alt="Formulário de alimentação e hidratação com as opções recusou, pouco, metade e tudo para cada refeição.">
+            <figcaption><strong>O que recebemos.</strong> Para cada refeição, quatro quadradinhos: recusou, pouco, metade ou tudo.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/tela-rotina.jpg" width="450" height="600" alt="Protótipo da tela de rotina assistencial, com botões recusou, pouco, metade e tudo, contadores de copos e opções de higiene.">
+            <figcaption><strong>O que desenhamos.</strong> As mesmas quatro opções, agora em botões. Os copos de água são contados com um toque. Protótipo com dados fictícios.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="faixa">
+        <h2>Onde entrou a engenharia de requisitos</h2>
+        <p class="abre">Ela guiou o projeto do começo ao fim, e não só a documentação inicial.</p>
+        <dl class="etapas">
+          <div><dt>Descobrir</dt><dd>Entrevistas com o diretor, leitura dos formulários e conversas em grupo para entender a rotina antes de pensar em telas.</dd></div>
+          <div><dt>Decidir</dt><dd>Cada história recebeu notas de impacto e de esforço. O cliente revisou o resultado e aprovou o que entraria na primeira versão.</dd></div>
+          <div><dt>Especificar</dt><dd>Os 30 requisitos funcionais iniciais foram reduzidos a 16. Somam-se a eles 16 requisitos de qualidade e 9 regras de negócio.</dd></div>
+          <div><dt>Validar</dt><dd>O cliente aprovou o protótipo e avaliou o aplicativo por formulário na quarta sprint. A última sprint foi conferida só pela equipe, com testes.</dd></div>
+          <div><dt>Acompanhar</dt><dd>Uma matriz liga cada história ao requisito, às regras e aos critérios de aceite. Se algo muda, dá para ver o que é afetado.</dd></div>
+        </dl>
+      </section>
+
+      <section id="requisito" class="faixa">
+        <h2>Siga um requisito até a entrega</h2>
+        <p class="abre">Escolha um caso e veja como uma necessidade da casa virou algo que dá para testar.</p>
+        <div class="casos" role="tablist" aria-label="Casos" hidden>
+          <button role="tab" id="aba-sinais" aria-controls="caso-sinais">Sinais vitais</button>
+          <button role="tab" id="aba-tablet" aria-controls="caso-tablet">Tablet compartilhado</button>
+          <button role="tab" id="aba-filtro" aria-controls="caso-filtro">Busca por período</button>
+        </div>
+
+        <div class="caso" id="caso-sinais" aria-labelledby="aba-sinais">
+          <h3>Sinais vitais</h3>
+          <ol class="fio">
+            <li><b>Necessidade</b><p>Copiar números do papel para o computador abria espaço para erros.</p></li>
+            <li><b>Requisito <i>RF04</i></b><p>Registrar, editar e consultar os sinais vitais do residente.</p></li>
+            <li><b>Regra <i>RN-06</i></b><p>Um valor fora da faixa aceita só é salvo com confirmação. Para a temperatura, a faixa vai de 34 a 42 °C.</p></li>
+            <li><b>História <i>US04</i></b><p>Como cuidador, quero registrar os sinais vitais no meu turno, para a equipe de saúde ter um histórico contínuo.</p></li>
+            <li><b>Critério de aceite <i>CA04.3</i></b><p>Dado um valor fora da faixa, quando o cuidador tentar salvar, então o sistema pede confirmação.</p></li>
+            <li><b>Entrega <i>Sprint 4</i></b><p>Registro e consulta entregues. A edição ficou para uma próxima versão.</p></li>
+          </ol>
+        </div>
+
+        <div class="caso" id="caso-tablet" aria-labelledby="aba-tablet">
+          <h3>Tablet compartilhado</h3>
+          <ol class="fio">
+            <li><b>Necessidade</b><p>Seriam só 4 ou 5 tablets, passando de mão em mão entre os cuidadores.</p></li>
+            <li><b>Requisito <i>RF09</i></b><p>Encerrar a sessão do usuário.</p></li>
+            <li><b>Qualidade <i>RNF11</i></b><p>Após 15 minutos sem uso, o sistema sai da conta sozinho.</p></li>
+            <li><b>História <i>US09</i></b><p>Como usuário autorizado, quero encerrar minha sessão no fim do turno, para ninguém usar o sistema em meu nome.</p></li>
+            <li><b>Critério de aceite <i>CA09.2</i></b><p>Dado que a sessão foi encerrada, quando outra pessoa pegar o tablet, então ela não vê os dados da sessão anterior.</p></li>
+            <li><b>Entrega <i>Sprint 2</i></b><p>Saída manual e automática entregues, junto com o login.</p></li>
+          </ol>
+        </div>
+
+        <div class="caso" id="caso-filtro" aria-labelledby="aba-filtro">
+          <h3>Busca por período</h3>
+          <ol class="fio">
+            <li><b>Necessidade</b><p>Encontrar rápido o que aconteceu com um residente em certos dias.</p></li>
+            <li><b>Requisito <i>RF15</i></b><p>Filtrar o histórico por período.</p></li>
+            <li><b>Qualidade <i>RNF16</i></b><p>Com os registros já carregados, o filtro deve responder em até 1 segundo.</p></li>
+            <li><b>História <i>US15</i></b><p>Como profissional de saúde da equipe, quero filtrar o histórico por período, para analisar a evolução do residente naquele intervalo.</p></li>
+            <li><b>Critério de aceite <i>CA15.3</i></b><p>Dada uma data inicial posterior à final, quando o filtro for aplicado, então o sistema avisa e não faz a busca.</p></li>
+            <li><b>Entrega <i>Sprint 4</i></b><p>Implementei este filtro, com testes. <a href="https://github.com/mdsreq-fga-unb/REQ-2026.1-T01-VitalTech/pull/92" target="_blank" rel="noopener">Ver no GitHub</a></p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="faixa dupla">
+        <div>
+          <h2>A conta ajudou, mas o cliente decidiu</h2>
+          <p class="abre">Prioridade era o dobro do impacto menos o esforço. O impacto pesava mais porque o objetivo era ajudar a casa, e não fazer o que fosse mais fácil.</p>
+        </div>
+        <table>
+          <thead><tr><th scope="col">História</th><th scope="col">Prioridade</th><th scope="col">Primeira versão</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Entrar no sistema</th><td>7,7</td><td>Entrou</td></tr>
+            <tr><th scope="row">Cadastrar residente</th><td>7,6</td><td>Entrou</td></tr>
+            <tr><th scope="row">Registrar sinais vitais</th><td>7,0</td><td>Entrou</td></tr>
+            <tr><th scope="row">Inativar residente</th><td>4,2</td><td>Ficou fora, entregue como extra</td></tr>
+            <tr><th scope="row">Atualizar dados da equipe</th><td>4,0</td><td>Entrou, em acordo com o cliente</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="faixa dupla">
+        <h2>Uma sprint não entregou o planejado</h2>
+        <div class="prosa">
+          <p>Na terceira sprint, corrigir a documentação tomou o tempo do desenvolvimento, e as três histórias previstas não ficaram prontas.</p>
+          <p>Registramos o atraso, refizemos o plano e entregamos as três na sprint seguinte, junto com outras quatro.</p>
+          <p>No fim, as <strong>16 histórias</strong> foram entregues, com <strong>51 testes automatizados</strong> passando. Ficaram para depois a edição de alguns registros e o reenvio automático do que foi salvo sem internet.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="contato" data-forma="anel" data-titulo="Documentação">
+      <div class="quadro">
+        <h2>Veja o projeto completo</h2>
+        <p>Requisitos, protótipos, atas e decisões, registrados pela equipe.</p>
+        <p class="links">
+          <a class="botao" href="https://mdsreq-fga-unb.github.io/REQ-2026.1-T01-VitalTech/" target="_blank" rel="noopener">Abrir a documentação</a>
+          <a href="../index.html#vitacare">Voltar ao portfólio</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="pagina.js"></script>
+  <script src="../cena.js"></script>
+</body>
+</html>

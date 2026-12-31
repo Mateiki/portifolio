@@ -106,7 +106,9 @@ h1 { font-size: clamp(3rem, 9.2vw, 8.5rem); font-weight: 700; }
 .contato { height: 100vh; height: 100svh; }
 .contato .quadro { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.75rem; padding-block: 3rem; }
 .contato h2 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); font-weight: 700; max-width: 8ch; }
-#links-contato { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+#links-contato { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
+.icone { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; padding: 0; border-radius: 50%; }
+.icone svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
 
 @media (max-width: 759px) {
   .topo { grid-template-columns: 1fr auto; }

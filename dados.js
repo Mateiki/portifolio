@@ -18,7 +18,7 @@ const DADOS = {
       tecnologias: ["Kotlin", "Jetpack Compose", "Room", "Hilt"],
       links: [
         { texto: "Baixar na Google Play", url: "" }, // cole aqui o link da loja
-        { texto: "Ver o código", url: "https://github.com/Mateiki/IronFlow" },
+        { texto: "Saiba mais", url: "https://ironflow.deveiki.com.br" },
       ],
       forma: "celular",
       lado: "esquerda",
@@ -31,6 +31,7 @@ const DADOS = {
       detalhe: "O foco foi praticar engenharia de requisitos: entender a necessidade de quem vai usar antes de decidir o que construir.",
       tecnologias: ["Engenharia de requisitos"],
       links: [
+        { texto: "Conheça o projeto", url: "vitacare/index.html" },
         { texto: "Abrir o site", url: "" },
         { texto: "Ver o código", url: "" },
       ],
@@ -46,7 +47,6 @@ const DADOS = {
       tecnologias: ["TypeScript", "Next.js", "React", "Prisma"],
       links: [
         { texto: "Ver o repositório", url: "https://github.com/kOaDT/oss-oopssec-store" },
-        { texto: "Ver minhas contribuições", url: "https://github.com/kOaDT/oss-oopssec-store/pulls?q=is%3Apr+author%3AMateiki" },
       ],
       forma: "bandeira",
       lado: "esquerda",
@@ -56,16 +56,15 @@ const DADOS = {
   // Textos que passam sobre o terreno de partículas.
   sobre: [
     { titulo: "Engenharia de Software na UnB", texto: "Estudo na Universidade de Brasília e gosto de resolver problemas." },
-    { titulo: "Três jeitos de praticar", texto: "Um aplicativo próprio, um site voluntário e colaboração em código aberto. Cada projeto me cobra algo diferente." },
   ],
 
   // Ex.: { periodo: "2025 a 2026", titulo: "Estágio em desenvolvimento", local: "Empresa" }
   trajetoria: [],
 
   contato: {
-    email: "",     // ex.: "voce@exemplo.com"
+    email: "contato@deveiki.com.br",
     github: "https://github.com/Mateiki",
-    linkedin: "",  // ex.: "https://www.linkedin.com/in/seu-usuario"
+    linkedin: "https://www.linkedin.com/in/matheus-eiki/",
     curriculo: "", // ex.: "curriculo.pdf"
   },
 };
